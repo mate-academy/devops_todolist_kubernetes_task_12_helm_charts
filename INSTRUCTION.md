@@ -26,11 +26,12 @@ curl -i localhost/api/health
 ```
 Expected result: `get ing` shows `todoapp-ingress`, and `curl` returns `200` and `Health OK`.
 
-Verification namespace todoapp:
+Verification of the todoapp namespace:
 ```
 kubectl get all -n todoapp
+kubectl get hpa -n todoapp
 ```
-Expected result: Deployment todoapp in a state of 2/2, two pods Running, services todoapp-service and todoapp-nodeport, HPA todoapp.
+Expected result: Deployment `todoapp` in a state of 2/2, two pods `Running`, services `todoapp-service` and `todoapp-nodeport`. The HPA `todoapp` has min 2 and max 5 replicas.
 
 Verifying a Helm Release:
 ```
