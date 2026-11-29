@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Chart.Name}}
-  namespace: {{ .Values.commmon.namespace}}
+  namespace: {{ .Values.common.namespace}}
 spec:
   strategy:
     type: RollingUpdate
@@ -17,7 +17,7 @@ spec:
       labels:
         app: {{ .Chart.Name}}
     spec:
-      serviceAccountName: {{ .Values.todoapp.serviceAccount.name}}
+      serviceAccountName: {{ .Chart.Name }}-{{ .Values.todoapp.serviceAccount.name }}
       containers:
       - name: todoapp
         image: {{ .Values.todoapp.image.repository }}:{{ .Values.todoapp.image.tag}}
@@ -82,4 +82,5 @@ spec:
               matchExpressions:
               - key: {{ .Values.todoapp.affinity.key}}
                 operator: In
-                values: {{ .Values.todoapp.affinity.values}}
+                values:
+                {{- toYaml .Values.todoapp.affinity.values | nindent 18 }}

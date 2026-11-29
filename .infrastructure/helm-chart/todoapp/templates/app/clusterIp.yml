@@ -2,12 +2,12 @@ apiVersion: v1
 kind: Service
 metadata:
   name: {{ .Chart.Name}}-service
-  namespace: {{ .Values.commmon.namespace}}
+  namespace: {{ .Values.common.namespace}}
 spec:
   type: ClusterIP
   selector:
     app: {{ .Chart.Name}}
   ports:
-  - protocol: TCP
-    port: 80
-    targetPort: 8080
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
