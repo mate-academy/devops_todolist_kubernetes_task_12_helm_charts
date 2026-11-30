@@ -1,4 +1,4 @@
-namespace: mysql
+namespaceSuffix: ""
 replicas: 2
 image:
   repository: mysql
@@ -17,8 +17,17 @@ resources:
     memory: 2Gi
 toleration:
   key: app
+  operator: Equal
   value: mysql
   effect: NoSchedule
 affinity:
+  mode: requiredDuringSchedulingIgnoredDuringExecution
   key: app
+  operator: In
   value: mysql
+podAntiAffinity:
+  mode: requiredDuringSchedulingIgnoredDuringExecution
+  key: app
+  operator: In
+  value: mysql
+  topologyKey: kubernetes.io/hostname

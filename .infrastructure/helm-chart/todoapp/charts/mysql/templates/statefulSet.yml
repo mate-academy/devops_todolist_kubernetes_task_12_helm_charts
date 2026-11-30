@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ .Chart.Name }}
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Chart.Name }}{{ .Values.namespaceSuffix }}
 spec:
   selector:
     matchLabels:
@@ -61,25 +61,25 @@ spec:
           name: {{ .Chart.Name }}
       tolerations:
       - key: {{ .Values.toleration.key | quote }}
-        operator: "Equal"
+        operator: {{ .Values.toleration.operator | quote }}
         value: {{ .Values.toleration.value | quote }}
         effect: {{ .Values.toleration.effect | quote }}
       affinity:
         podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
+          {{ .Values.podAntiAffinity.mode }}:
           - labelSelector:
               matchExpressions:
-              - key: "app"
-                operator: In
+              - key: {{ .Values.podAntiAffinity.key | quote }}
+                operator: {{ .Values.podAntiAffinity.operator }}
                 values:
-                - mysql
-            topologyKey: "kubernetes.io/hostname"
+                - {{ .Values.podAntiAffinity.value | quote }}
+            topologyKey: {{ .Values.podAntiAffinity.topologyKey | quote }}
         nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
+          {{ .Values.affinity.mode }}:
             nodeSelectorTerms:
             - matchExpressions:
               - key: {{ .Values.affinity.key | quote }}
-                operator: In
+                operator: {{ .Values.affinity.operator }}
                 values:
                 - {{ .Values.affinity.value | quote }}
   volumeClaimTemplates:

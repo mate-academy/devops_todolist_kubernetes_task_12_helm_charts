@@ -1,4 +1,4 @@
-namespace: todoapp
+namespaceSuffix: ""
 serviceAccountName: secrets-reader
 image:
   repository: ikulyk404/todoapp

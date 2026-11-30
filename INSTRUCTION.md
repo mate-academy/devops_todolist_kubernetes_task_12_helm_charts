@@ -15,8 +15,8 @@
 The script creates a kind cluster from `cluster.yml`, taints the nodes labeled `app=mysql`, installs the ingress controller and installs the `todoapp` Helm chart with the `mysql` subchart.
 
 ## Chart structure
-- `helm-chart/todoapp` - main chart (namespace, secrets, configmap, pv/pvc, hpa, deployment, services, rbac).
-- `helm-chart/todoapp/charts/mysql` - mysql subchart (statefulset, service, configmap, secret, namespace).
+- `.infrastructure/helm-chart/todoapp` - main chart (namespace, secrets, configmap, pv/pvc, hpa, deployment, services, rbac).
+- `.infrastructure/helm-chart/todoapp/charts/mysql` - mysql subchart (statefulset, service, configmap, secret, namespace).
 - All configurable values are in `values.yaml` of each chart.
 
 ## Verify

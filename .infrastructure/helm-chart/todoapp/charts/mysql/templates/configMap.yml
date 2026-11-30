@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ .Chart.Name }}
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Chart.Name }}{{ .Values.namespaceSuffix }}
   labels:
     app: mysql
 data:

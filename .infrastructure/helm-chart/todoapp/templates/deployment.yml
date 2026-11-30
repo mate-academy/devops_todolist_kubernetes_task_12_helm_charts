@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Chart.Name }}
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Chart.Name }}{{ .Values.namespaceSuffix }}
 spec:
   strategy:
     type: RollingUpdate
@@ -17,7 +17,7 @@ spec:
       labels:
         app: todoapp
     spec:
-      serviceAccountName: {{ .Values.serviceAccountName }}
+      serviceAccountName: {{ .Chart.Name }}-{{ .Chart.Name }}-{{ .Values.serviceAccountName }}
       containers:
       - name: todoapp
         image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
