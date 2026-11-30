@@ -1,4 +1,4 @@
-namespaceSuffix: ""
+namespace: mysql
 replicas: 2
 image:
   repository: mysql

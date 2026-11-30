@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Chart.Name }}
-  namespace: {{ .Chart.Name }}{{ .Values.namespaceSuffix }}
+  namespace: {{ .Values.namespace }}
 spec:
   strategy:
     type: RollingUpdate
@@ -43,7 +43,7 @@ spec:
             configMapKeyRef:
               name: {{ .Chart.Name }}-config
               key: PYTHONUNBUFFERED
-        {{- range $key, $value := .Values.secrets }}
+        {{ range $key, $value := .Values.secrets }}
         - name: {{ $key }}
           valueFrom:
             secretKeyRef:

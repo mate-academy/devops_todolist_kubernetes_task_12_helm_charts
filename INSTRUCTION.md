@@ -27,3 +27,9 @@ The result of `kubectl get all,cm,secret,ing -A` is saved in `output.log`.
 
 ## Cleanup
 kind delete cluster
+
+## Verify deployed resources and Ingress
+kubectl get all,cm,secret,ing -A
+kubectl get ing -n todoapp
+
+The Ingress `todoapp-ingress` must be listed in the `todoapp` namespace.
