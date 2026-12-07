@@ -1,14 +1,14 @@
 kind: ServiceAccount
 apiVersion: v1
 metadata:
-  name: secrets-reader
-  namespace: todoapp
+  name: {{ .Values.todoapp.serviceaccount.name }}
+  namespace: {{ .Values.todoapp.common.namespace }}
 
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  namespace: todoapp
+  namespace: {{ .Values.todoapp.common.namespace }}
   name: secrets-reader
 rules:
 - apiGroups: [""]
@@ -20,10 +20,10 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: secrets-reader-binding
-  namespace: todoapp
+  namespace: {{ .Values.todoapp.common.namespace }}
 subjects:
 - kind: ServiceAccount
-  name: secrets-reader
+  name: {{ .Values.todoapp.serviceaccount.name }}
 roleRef:
   kind: Role
   name: secrets-reader
