@@ -2,8 +2,9 @@ How to validate the changes
 
 # Create the kind cluster
 From the repository root, run:
-
-kind create cluster --config cluster.yml
+cd /project_directory
+chmod +x ./bootstrap.sh
+./bootstrap.sh
 
 # Expected result:
 Set kubectl context to "kind-kind"
@@ -17,27 +18,21 @@ kubectl get nodes -o custom-columns=NAME:.metadata.name,TAINTS:.spec.taints
 
 # Expected result:
 You'll se a list of nodes and their taints and labels to right. app=mysql and app=todoapp labels must be there
-
-Use taint command only for nodes with app=mysql label
-# To tint your node you can use this command:
-
-kubectl taint nodes <mysql-node-name> app=mysql:NoSchedule
-
 # Expected result:
 Nodes must have taints now
 kind-worker         [map[effect:NoSchedule key:app value:mysql]]
 kind-worker2         [map[effect:NoSchedule key:app value:mysql]]
 
-# To deploy app you can run
-./bootstrap.sh
-or
-helm install todoapp helm-chart/todoapp/
-# Expected result:
-kubectl get pods -A
-You'll se a list of pods. mysql and todoapp pods must be there
+# To check app deployment you can run
 
-# If you want to change something or show all of your randered manifests you can run
+kubectl get pods -A
+# Expected result:
+You'll se a list of pods. mysql and todoapp pods must be there and their state must be Running
+
+# If you want to show all of your randered manifests you can run
 helm upgrade todoapp helm-chart/todoapp --dry-run
+# To apply changes run
+helm upgrade todoapp helm-chart/todoapp
 
 # To track your update history run
 helm history todoapp
