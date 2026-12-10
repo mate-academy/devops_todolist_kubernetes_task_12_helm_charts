@@ -1,3 +1,28 @@
 mysql:
   common:
     namespace: mysql
+    replicas: 2
+  secrets:
+    MYSQL_ROOT_PASSWORD: "MTIzNA==" # Base64 encoding for "1234"
+    MYSQL_USER: "YXBwX3VzZXI=" # Base64 encoding for "app_user"
+    MYSQL_PASSWORD: "MTIzNA==" # Base64 encoding for "1234"
+  image:
+    name: mysql
+    repository: mysql
+    version: :8.0
+  resources:
+    requests:
+      storage: 2Gi
+      cpu: 500m
+      memory: 1Gi
+  affinity:
+    podAntiAffinity:
+      key: app
+      values: mysql
+    nodeAffinity:
+      key: app
+      values: mysql
+  tolerations:
+    key: "app"
+    value: "mysql"
+    effect: "NoSchedule"
