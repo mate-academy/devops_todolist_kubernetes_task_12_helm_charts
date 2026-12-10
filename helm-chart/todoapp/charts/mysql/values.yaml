@@ -1,7 +1,7 @@
 mysql:
   common:
     namespace: mysql
-    replicas: 2
+    replicas: 1
   secrets:
     MYSQL_ROOT_PASSWORD: "MTIzNA==" # Base64 encoding for "1234"
     MYSQL_USER: "YXBwX3VzZXI=" # Base64 encoding for "app_user"
@@ -9,7 +9,7 @@ mysql:
   image:
     name: mysql
     repository: mysql
-    version: :8.0
+    version: 8.0
   resources:
     requests:
       storage: 2Gi
