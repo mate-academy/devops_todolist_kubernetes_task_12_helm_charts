@@ -34,4 +34,4 @@ kubectl patch deployment metrics-server -n kube-system --type=json \
 kubectl rollout status deployment/ingress-nginx-controller -n ingress-nginx
 kubectl wait --for=condition=complete job/ingress-nginx-admission-patch -n ingress-nginx --timeout=300s
 #Deploy Helm Chart
-helm upgrade --install dev helm-chart/todoapp
+helm upgrade --install dev .infrastructure/helm-chart/todoapp
