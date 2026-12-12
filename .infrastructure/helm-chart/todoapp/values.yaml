@@ -3,10 +3,10 @@
 # Declare variables to be passed into your templates.
 secrets:
   SECRET_KEY: QGUyKHl4KXYmdGdoM19zPTB5amEtaSFkcGVieHN6XmRnNDd4KS1rJmtxXzN6Zio5ZSoK
-  DB_NAME: "YXBwX2RiCg=="
+  DB_NAME: "YXBwX2Ri"
   DB_USER: "YXBwX3VzZXI="
   DB_PASSWORD: "MTIzNA=="
-  DB_HOST: "bXlzcWwtMC5teXNxbC5teXNxbC5zdmMuY2x1c3Rlci5sb2NhbAo="
+  DB_HOST: "bXlzcWwtc3RhdGVmdWxzZXQtMC5teXNxbC5teXNxbC5zdmMuY2x1c3Rlci5sb2NhbA=="
 
 pv:
   capacity: 1Gi
@@ -72,16 +72,14 @@ service:
 
 # This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
 ingress:
-  enabled: false
-  className: ""
+  enabled: true
+  className: nginx
   annotations: {}
-    # kubernetes.io/ingress.class: nginx
-    # kubernetes.io/tls-acme: "true"
   hosts:
-    - host: chart-example.local
+    - host: ""
       paths:
         - path: /
-          pathType: ImplementationSpecific
+          pathType: Prefix
   tls: []
     # - secretName: chart-example-tls
     #   hosts:
@@ -169,7 +167,7 @@ volumes:
       secretName: '{{ include "todoapp.fullname" . }}-secret'
   - name: app-config-volume
     configMap:
-      name: app-config
+      name: '{{ .Chart.Name }}-config'
 
 # Additional volumeMounts on the output Deployment definition.
 volumeMounts:

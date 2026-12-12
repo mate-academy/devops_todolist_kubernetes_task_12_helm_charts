@@ -21,6 +21,8 @@ kind create cluster --name helm --config cluster.yml
 kubectl config use-context kind-helm
 # Inspect nodes
 kubectl get nodes --show-labels
+#Inspect node taints
+kubectl get nodes -o custom-columns='NAME:.metadata.name,TAINTS:.spec.taints'
 # Taint MySQL nodes
 kubectl taint nodes -l app=mysql app=mysql:NoSchedule --overwrite
 #Install Ingress Controller

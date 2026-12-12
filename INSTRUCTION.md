@@ -8,16 +8,21 @@ Make sure Docker is running and the following tools are installed:
 - Helm
 
 ## 2. Deploy the application
-Run the bootstrap script from the repository root:
+### New cluster
+Run from the repository root:
 ```bash
 bash bootstrap.sh
 ```
-
-If the cluster is already created and configured, select its context:
+### Existing cluster
+If the cluster, node taints, Ingress Controller
+and Metrics Server are already configured, run:
 ```bash
 kubectl config use-context kind-helm
+helm upgrade --install dev .infrastructure/helm-chart/todoapp
 ```
-Skip the cluster creation and node tainting commands in bootstrap.sh for this run.
+If any prerequisites are missing, execute the corresponding
+commands from bootstrap.sh before deploying the Helm chart.
+Do not recreate the existing cluster.
 
 ## 3. Verify the Helm release
 ```bash

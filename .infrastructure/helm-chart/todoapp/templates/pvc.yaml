@@ -1,8 +1,7 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: {{ include "todoapp.fullname" . }}-pvc
-  namespace: {{ .Values.namespace }}
+  name: {{ include "todoapp.fullname" . }}-pv
 spec:
   volumeName: {{ include "todoapp.fullname" . }}-pv
   accessModes:

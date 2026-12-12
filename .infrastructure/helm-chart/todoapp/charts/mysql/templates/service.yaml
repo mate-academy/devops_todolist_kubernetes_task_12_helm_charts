@@ -7,10 +7,11 @@ metadata:
     {{- include "mysql.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
+  clusterIP: None
   ports:
     - port: {{ .Values.service.port }}
       targetPort: mysql
       protocol: TCP
       name: mysql
   selector:
-    {{- include "mysql.selectorLabels" . | nindent 4 }}
+    app: mysql
