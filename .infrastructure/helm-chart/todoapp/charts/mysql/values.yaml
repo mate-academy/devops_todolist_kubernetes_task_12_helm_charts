@@ -1,4 +1,4 @@
-namespace: mysql
+namespace: db
 
 image:
   repository: mysql
@@ -6,10 +6,11 @@ image:
 
 replicas: 2
 
+# Plain text values, encoded with b64enc in secret template
 secrets:
-  MYSQL_ROOT_PASSWORD: "MTIzNA=="
-  MYSQL_USER: "YXBwX3VzZXI="
-  MYSQL_PASSWORD: "MTIzNA=="
+  MYSQL_ROOT_PASSWORD: "1234"
+  MYSQL_USER: "app_user"
+  MYSQL_PASSWORD: "1234"
 
 pvc:
   storage: 2Gi
@@ -29,6 +30,10 @@ nodeAffinity:
     - mysql
 
 podAntiAffinity:
+  key: app
+  operator: In
+  values:
+    - mysql
   topologyKey: "kubernetes.io/hostname"
 
 toleration:
