@@ -1,0 +1,43 @@
+namespace: db
+
+image:
+  repository: mysql
+  tag: "8.0"
+
+replicas: 2
+
+# Plain text values, encoded with b64enc in secret template
+secrets:
+  MYSQL_ROOT_PASSWORD: "1234"
+  MYSQL_USER: "app_user"
+  MYSQL_PASSWORD: "1234"
+
+pvc:
+  storage: 2Gi
+
+resources:
+  requests:
+    memory: "1Gi"
+    cpu: "500m"
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+
+nodeAffinity:
+  key: app
+  operator: In
+  values:
+    - mysql
+
+podAntiAffinity:
+  key: app
+  operator: In
+  values:
+    - mysql
+  topologyKey: "kubernetes.io/hostname"
+
+toleration:
+  key: app
+  operator: "Equal"
+  value: mysql
+  effect: NoSchedule
