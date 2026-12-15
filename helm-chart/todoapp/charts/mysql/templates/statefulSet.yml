@@ -61,7 +61,7 @@ spec:
           name: {{ .Chart.Name }}
       tolerations:
       - key: {{ .Values.toleration.key | quote }}
-        operator: "Equal"
+        operator: {{ .Values.toleration.operator | quote }}
         value: {{ .Values.toleration.value | quote }}
         effect: {{ .Values.toleration.effect }}
       affinity:
@@ -72,14 +72,16 @@ spec:
               - key: app
                 operator: In
                 values:
-                - {{ .Chart.Name }}
-            topologyKey: "kubernetes.io/hostname"
+                {{- range .Values.nodeAffinity.values }}
+                - {{ . }}
+                {{- end }}
+            topologyKey: {{ .Values.podAntiAffinity.topologyKey }}
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
             - matchExpressions:
               - key: {{ .Values.nodeAffinity.key }}
-                operator: In
+                operator: {{ .Values.nodeAffinity.operator }}
                 values:
                 {{- range .Values.nodeAffinity.values }}
                 - {{ . }}

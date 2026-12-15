@@ -24,10 +24,15 @@ resources:
 
 nodeAffinity:
   key: app
+  operator: In
   values:
     - mysql
 
+podAntiAffinity:
+  topologyKey: "kubernetes.io/hostname"
+
 toleration:
   key: app
+  operator: "Equal"
   value: mysql
   effect: NoSchedule
