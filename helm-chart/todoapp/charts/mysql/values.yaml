@@ -1,0 +1,33 @@
+namespace: mysql
+
+image:
+  repository: mysql
+  tag: "8.0"
+
+replicas: 2
+
+secrets:
+  MYSQL_ROOT_PASSWORD: "MTIzNA=="
+  MYSQL_USER: "YXBwX3VzZXI="
+  MYSQL_PASSWORD: "MTIzNA=="
+
+pvc:
+  storage: 2Gi
+
+resources:
+  requests:
+    memory: "1Gi"
+    cpu: "500m"
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+
+nodeAffinity:
+  key: app
+  values:
+    - mysql
+
+toleration:
+  key: app
+  value: mysql
+  effect: NoSchedule
