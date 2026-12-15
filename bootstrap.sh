@@ -10,4 +10,4 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main
 
 kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=90s
 
-helm install todoapp helm-chart/todoapp
+helm install todoapp .infrastructure/helm-chart/todoapp
