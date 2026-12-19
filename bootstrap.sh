@@ -1,20 +1,86 @@
 #!/bin/bash
-kubectl apply -f .infrastructure/mysql/ns.yml
-kubectl apply -f .infrastructure/mysql/configMap.yml
-kubectl apply -f .infrastructure/mysql/secret.yml
-kubectl apply -f .infrastructure/mysql/service.yml
-kubectl apply -f .infrastructure/mysql/statefulSet.yml
 
-kubectl apply -f .infrastructure/app/ns.yml
-kubectl apply -f .infrastructure/app/pv.yml
-kubectl apply -f .infrastructure/app/pvc.yml
-kubectl apply -f .infrastructure/app/secret.yml
-kubectl apply -f .infrastructure/app/configMap.yml
-kubectl apply -f .infrastructure/app/clusterIp.yml
-kubectl apply -f .infrastructure/app/nodeport.yml
-kubectl apply -f .infrastructure/app/hpa.yml
-kubectl apply -f .infrastructure/app/deployment.yml
+set -e
 
-# Install Ingress Controller
-kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-# kubectl apply -f .infrastructure/ingress/ingress.yml
+# Run this script from the project root.
+kind_cluster_names="$(kind get clusters)"
+
+if ! printf '%s\n' "$kind_cluster_names" | grep -Fxq 'kind'; then
+    kind create cluster --name kind --config cluster.yml --wait 120s
+
+    kubectl config use-context kind-kind
+    kubectl cluster-info
+
+fi
+
+kubectl --context kind-kind wait \
+  --for=condition=Ready nodes --all --timeout=120s
+
+kubectl --context kind-kind taint nodes \
+  -l app=mysql app=mysql:NoSchedule --overwrite
+
+# Install the Ingress Controller.
+kubectl --context kind-kind apply \
+  -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+
+# Configure controller scheduling after creating the Deployment.
+kubectl --context kind-kind patch deployment ingress-nginx-controller \
+  -n ingress-nginx \
+  --type=merge \
+  -p '{"spec":{"template":{"spec":{"nodeSelector":{"kubernetes.io/os":"linux","ingress-ready":"true"}}}}}'
+
+
+# Wait for the controller Deployment to become ready.
+kubectl --context kind-kind rollout status \
+  deployment/ingress-nginx-controller \
+  -n ingress-nginx --timeout=180s
+
+echo "Waiting for the admission webhook to become ready..."
+
+deadline=$((SECONDS + 120))
+
+while true; do
+  if webhook_result=$(kubectl --context kind-kind create ingress \
+    webhook-readiness-check \
+    --namespace ingress-nginx \
+    --class=nginx \
+    --rule='bootstrap-check.invalid/=ingress-nginx-controller:80' \
+    --dry-run=server \
+    --request-timeout=15s 2>&1); then
+
+    echo "Admission webhook is ready."
+    break
+  fi
+
+  if (( SECONDS >= deadline )); then
+    echo "Error: timed out waiting for the admission webhook." >&2
+    printf '%s\n' "$webhook_result" >&2
+    exit 1
+  fi
+
+  echo "Webhook is not ready yet. Retrying in 3 seconds..."
+  sleep 3
+done
+
+
+# Install Metrics Server.
+kubectl --context kind-kind apply -f metricsServer.yml
+
+# Wait for the Metrics Server Deployment to become ready.
+kubectl --context kind-kind rollout status \
+  deployment/metrics-server \
+  --namespace kube-system \
+  --timeout=180s
+
+# Wait for the Metrics API to become available.
+kubectl --context kind-kind wait \
+  --for=condition=Available \
+  apiservice/v1beta1.metrics.k8s.io \
+  --timeout=120s
+
+
+# Install the application or upgrade the existing release.
+helm upgrade --install todoapp-release helm-chart/todoapp/ \
+  --kube-context kind-kind \
+  --namespace todoapp \
+  --create-namespace

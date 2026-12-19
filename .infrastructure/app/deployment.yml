@@ -95,10 +95,10 @@ spec:
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 1
+          - weight: 70
             preference:
               matchExpressions:
               - key: app
                 operator: In
                 values:
-                - kube2py
+                - todoapp
