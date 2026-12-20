@@ -1,0 +1,78 @@
+NAMESPACE            NAME                                                READY   STATUS    RESTARTS        AGE
+kube-system          pod/coredns-559f6c778d-q7whr                        1/1     Running   0               46m
+kube-system          pod/coredns-559f6c778d-zzqkb                        1/1     Running   0               46m
+kube-system          pod/etcd-todoapp-control-plane                      1/1     Running   0               46m
+kube-system          pod/kindnet-75dpn                                   1/1     Running   0               46m
+kube-system          pod/kindnet-7shnr                                   1/1     Running   0               46m
+kube-system          pod/kindnet-7t75k                                   1/1     Running   0               46m
+kube-system          pod/kindnet-9v586                                   1/1     Running   0               46m
+kube-system          pod/kindnet-hmbh8                                   1/1     Running   0               46m
+kube-system          pod/kindnet-wdk2g                                   1/1     Running   0               46m
+kube-system          pod/kindnet-xcnx2                                   1/1     Running   0               46m
+kube-system          pod/kube-apiserver-todoapp-control-plane            1/1     Running   0               46m
+kube-system          pod/kube-controller-manager-todoapp-control-plane   1/1     Running   0               46m
+kube-system          pod/kube-proxy-42ldv                                1/1     Running   0               46m
+kube-system          pod/kube-proxy-6vnv5                                1/1     Running   0               46m
+kube-system          pod/kube-proxy-cjf4h                                1/1     Running   0               46m
+kube-system          pod/kube-proxy-fbmn9                                1/1     Running   0               46m
+kube-system          pod/kube-proxy-pgdg4                                1/1     Running   0               46m
+kube-system          pod/kube-proxy-pz5kd                                1/1     Running   0               46m
+kube-system          pod/kube-proxy-snjcc                                1/1     Running   0               46m
+kube-system          pod/kube-scheduler-todoapp-control-plane            1/1     Running   1 (7m22s ago)   46m
+local-path-storage   pod/local-path-provisioner-75f7fc7dc5-hpqln         1/1     Running   0               46m
+mysql                pod/mysql-0                                         1/1     Running   0               9m29s
+mysql                pod/mysql-1                                         1/1     Running   0               6m54s
+todoapp              pod/todoapp-6d7f84778c-5gxsw                        1/1     Running   2 (6m39s ago)   9m28s
+todoapp              pod/todoapp-6d7f84778c-6ctfb                        1/1     Running   1 (6m50s ago)   9m29s
+
+NAMESPACE     NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                  AGE
+default       service/kubernetes         ClusterIP   10.96.0.1       <none>        443/TCP                  46m
+kube-system   service/kube-dns           ClusterIP   10.96.0.10      <none>        53/UDP,53/TCP,9153/TCP   46m
+mysql         service/mysql              ClusterIP   None            <none>        3306/TCP                 9m29s
+todoapp       service/todoapp-nodeport   NodePort    10.96.7.63      <none>        80:30007/TCP             9m29s
+todoapp       service/todoapp-service    ClusterIP   10.96.234.206   <none>        80/TCP                   9m29s
+
+NAMESPACE     NAME                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+kube-system   daemonset.apps/kindnet      7         7         7       7            7           kubernetes.io/os=linux   46m
+kube-system   daemonset.apps/kube-proxy   7         7         7       7            7           kubernetes.io/os=linux   46m
+
+NAMESPACE            NAME                                     READY   UP-TO-DATE   AVAILABLE   AGE
+kube-system          deployment.apps/coredns                  2/2     2            2           46m
+local-path-storage   deployment.apps/local-path-provisioner   1/1     1            1           46m
+todoapp              deployment.apps/todoapp                  2/2     2            2           9m29s
+
+NAMESPACE            NAME                                                DESIRED   CURRENT   READY   AGE
+kube-system          replicaset.apps/coredns-559f6c778d                  2         2         2       46m
+local-path-storage   replicaset.apps/local-path-provisioner-75f7fc7dc5   1         1         1       46m
+todoapp              replicaset.apps/todoapp-6d7f84778c                  2         2         2       9m29s
+
+NAMESPACE   NAME                     READY   AGE
+mysql       statefulset.apps/mysql   2/2     9m29s
+
+NAMESPACE   NAME                                          REFERENCE            TARGETS                                     MINPODS   MAXPODS   REPLICAS   AGE
+todoapp     horizontalpodautoscaler.autoscaling/todoapp   Deployment/todoapp   cpu: <unknown>/70%, memory: <unknown>/70%   2         5         2          9m29s
+
+NAMESPACE            NAME                                                             DATA   AGE
+default              configmap/kube-root-ca.crt                                       1      46m
+kube-node-lease      configmap/kube-root-ca.crt                                       1      46m
+kube-public          configmap/cluster-info                                           2      46m
+kube-public          configmap/kube-root-ca.crt                                       1      46m
+kube-system          configmap/coredns                                                1      46m
+kube-system          configmap/extension-apiserver-authentication                     6      46m
+kube-system          configmap/kube-apiserver-legacy-service-account-token-tracking   1      46m
+kube-system          configmap/kube-proxy                                             2      46m
+kube-system          configmap/kube-root-ca.crt                                       1      46m
+kube-system          configmap/kubeadm-config                                         1      46m
+kube-system          configmap/kubelet-config                                         1      46m
+local-path-storage   configmap/kube-root-ca.crt                                       1      46m
+local-path-storage   configmap/local-path-config                                      4      46m
+mysql                configmap/kube-root-ca.crt                                       1      9m29s
+mysql                configmap/mysql                                                  1      9m29s
+todoapp              configmap/app-config                                             1      9m29s
+todoapp              configmap/kube-root-ca.crt                                       1      9m29s
+
+NAMESPACE     NAME                                   TYPE                            DATA   AGE
+kube-system   secret/bootstrap-token-abcdef          bootstrap.kubernetes.io/token   6      46m
+mysql         secret/mysql-secrets                   Opaque                          3      9m29s
+todoapp       secret/app-secret                      Opaque                          5      9m29s
+todoapp       secret/sh.helm.release.v1.todoapp.v1   helm.sh/release.v1              1      9m29s
