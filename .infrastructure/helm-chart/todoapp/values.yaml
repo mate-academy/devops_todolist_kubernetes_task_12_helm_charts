@@ -1,0 +1,52 @@
+
+common:
+  pv:
+    storage: 1Gi
+
+todoapp:
+  namespace: todoapp
+
+  strategy:
+    type: RollingUpdate
+    maxSurge: 1
+    maxUnavailable: 1
+
+  image:
+    repository: "ikulyk404/todoapp"
+    version: "4.0.1"
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "150m"
+    limits:
+      memory: "256Mi"
+      cpu: "150m"
+
+  secrets:
+    DB_NAME: "tododb"
+    DB_USER: "app_user" # app_user
+    DB_HOST: "mysql-0.mysql.mysql-mysql.svc.cluster.local"
+    SECRET_KEY: "local-dev-only-secret-key"
+    DB_PASSWORD: "local-dev-only-password"
+
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+    cpuUtilization: 70
+    memoryUtilization: 70
+
+  storage:
+    pvc:
+      storage: 1Gi
+
+  affinity:
+    nodeAffinity:
+      weight: 70
+      key: app
+      value: todoapp
+
+  rbac:
+    serviceName: secrets-reader
+    roleName: secrets-reader
+    bindingName: secrets-reader-binding
