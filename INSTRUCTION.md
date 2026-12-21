@@ -18,7 +18,7 @@ The task-related reference manifests in `.infrastructure/` were also aligned: ap
 
 ## Prepare and Deploy
 
-Run commands from the repository root containing `bootstrap.sh`, `cluster.yml`, `metricsServer.yml`, and `.infrastructure/helm-chart/`. Use your fork and branch `develop`. Required deployment tools are Bash, Docker with a running daemon, kind, kubectl, and Helm supporting `apiVersion: v2` charts. HTTP checks below also use curl. Allow sufficient host resources for seven kind nodes and network access for manifests/images. Host ports `80`, `443`, `30007`, and `30008` must be available for the kind mappings.
+Run commands from the repository root containing `bootstrap.sh`, `cluster.yml`, `metricsServer.yml`, and `.infrastructure/helm-chart/`. Use your fork and branch `develop`. Required deployment tools are Bash, Docker with a running daemon, kind, kubectl, Helm supporting `apiVersion: v2` charts, and Python 3 with PyYAML installed. HTTP checks below also use curl. Allow sufficient host resources for seven kind nodes and network access for manifests/images. Host ports `80`, `443`, `30007`, and `30008` must be available for the kind mappings.
 
 Keep the application and MySQL database name, username, and password consistent in their respective values files. Do not print Secret values. If changing namespaces, also align the Helm namespace used by bootstrap and the application's database address. The current address derived from the resource names is `mysql-0.mysql.mysql-mysql.svc.cluster.local`: Pod `mysql-0`, headless Service `mysql`, namespace `mysql-mysql`, port `3306`. The configured application address was checked against that derived address without displaying Secret contents. The current StatefulSet is named `mysql`, not `mysql-stateful-set`. Changing a StatefulSet name or namespace does not migrate existing database storage.
 
@@ -32,6 +32,17 @@ The script is already executable, so `./bootstrap.sh` is equivalent. Do not run 
 
 ### How bootstrap waits for prerequisites
 
+Bootstrap checks `import yaml` before creating or modifying infrastructure. It then reads `todoapp.namespace` from the parent `values.yaml` using `yaml.safe_load` and uses that same namespace for Helm and `--create-namespace`.
+
+**Purpose:** verify the parser dependency without deploying anything.
+
+```bash
+python3 -c 'import yaml; print("PyYAML is available")'
+```
+
+**Expected:** `PyYAML is available`. A missing Python executable or `ModuleNotFoundError` means the prerequisites are incomplete; install PyYAML into the Python environment used by `python3` before running bootstrap.
+
+
 | Stage | Implementation | Why it is needed / failure behavior |
 | --- | --- | --- |
 | Nodes | `kubectl --context kind-kind wait --for=condition=Ready nodes --all --timeout=120s` | Waits for usable nodes before installing prerequisites. |
@@ -40,7 +51,7 @@ The script is already executable, so `./bootstrap.sh` is equivalent. Do not run 
 | Admission webhook | Repeated `kubectl create ingress ... --dry-run=server` requests | Validates an Ingress through the API server and webhook without saving it. This checks the path that previously returned `connection refused`. |
 | Metrics Server | Apply `metricsServer.yml`, then wait for `deployment/metrics-server` in `kube-system`, timeout `180s` | Waits for the server's readiness check, rather than only the creation of its objects. |
 | Metrics API | `kubectl --context kind-kind wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=120s` | Waits for API aggregation to reach Metrics Server. HPA needs this API to obtain CPU/memory metrics. |
-| Application release | `helm upgrade --install todoapp-release .infrastructure/helm-chart/todoapp/ --kube-context kind-kind --namespace todoapp --create-namespace` | Installs or updates the parent chart and its local MySQL dependency. |
+| Application release | `helm upgrade --install` with the default values, optional local values, `--namespace "$namespace"`, and `--create-namespace` | Installs or updates both charts. The release namespace comes from `todoapp.namespace`; it defaults to `todoapp`. |
 
 In the webhook loop, `webhook_result=$(... 2>&1)` captures the command output and errors. Because the request is the condition of `if`, a temporary failure does not trigger `set -e`. Success executes `break`. Failure retries after `sleep 3`. `deadline=$((SECONDS + 120))` limits waiting to approximately two minutes, with a possible overrun for an in-flight request (`--request-timeout=15s`). On expiry, the script prints the last error and exits with status `1`.
 
@@ -152,14 +163,41 @@ appropriately configured NFS-backed volume.
 
 
 
-## Development Credentials
+## Development Credentials and Local Overrides
 
-Committed values contain test credentials for this local learning
-environment only. Do not reuse them outside this environment.
+The chart values contain dummy credentials intended only for this local learning environment. The configured application password and MySQL password must match. Do not reuse these values outside the local setup or commit real passwords, application secret keys, or private values files. Base64 encoding in Kubernetes Secrets is not encryption.
 
-Do not commit real passwords, application secret keys, or private
-values files. Base64 encoding in Kubernetes Secrets is not encryption.
+Run bootstrap from the repository root. If `values.local.yaml` exists there, the script passes it to Helm after the default values file, so local values take precedence. If it does not exist, deployment uses the defaults. `/values.local.yaml` is excluded by `.gitignore`; the optional file is not required for the local dummy-credential deployment.
 
+To use local Secret overrides, create that file yourself. The following is only a structure example with dummy values; merge the fields under the shown keys:
+
+```yaml
+todoapp:
+  secrets:
+    SECRET_KEY: "local-dev-only-example-key"
+    DB_PASSWORD: "local-dev-only-example-password"
+mysql:
+  mysql:
+    secrets:
+      MYSQL_ROOT_PASSWORD: "local-dev-only-example-root-password"
+      MYSQL_PASSWORD: "local-dev-only-example-password"
+```
+
+The first `mysql` selects the subchart; the second selects its own `mysql:` group. Other Secret keys keep their default values. Keep usernames, database names, and passwords consistent across both charts. Use this optional file only for Secret overrides: configure the namespace in the main values file, because bootstrap reads `$namespace` from that file, not from local overrides. Changing a release namespace is not a migration of existing resources or data.
+
+**Purpose:** verify that the optional local file is ignored before committing it accidentally.
+
+```bash
+git check-ignore values.local.yaml
+```
+
+**Expected:** `values.local.yaml`. No output/nonzero status means the ignore rule needs checking. Ignore rules do not remove a file that is already tracked; they also do not erase Git history.
+
+For the PR description, state:
+
+> The committed chart values contain dummy credentials intended only for the local learning environment. No real credentials are included in these values files, and these values must not be reused elsewhere. Optional Secret overrides are loaded from an ignored values.local.yaml file.
+
+Only use that declaration after confirming the values are dummy. Previously published real credentials must be replaced/rotated; changing the current files alone does not revoke them or remove old commits.
 
 ## Validate the Running Deployment
 
@@ -272,7 +310,7 @@ The repository is a fork of the Mate Academy assignment, as verified in the earl
 
 ## SUMMARY
 
-1. Start Docker and open a terminal in the repository root. Confirm the application and MySQL values agree on database credentials and the database address.
+1. Start Docker and open a terminal in the repository root. Ensure Python 3 can import PyYAML. Confirm the application and MySQL values agree on credentials and the database address; optionally provide matching Secret overrides in the ignored `values.local.yaml`.
 2. Run `bash bootstrap.sh` to deploy or update infrastructure. It creates/reuses kind, prints node labels/taints, applies the MySQL taint, waits for ingress admission, waits for Metrics Server and Metrics API, and installs the chart from `.infrastructure/helm-chart/todoapp/`. The latest complete bootstrap run successfully installed these prerequisites.
 3. Run the MySQL rollout check in `mysql-mysql` and the application rollout check in `todoapp`. Continue when both finish successfully.
 4. Open `http://localhost/` after ingress becomes ready. Check health/readiness and `kubectl --context kind-kind get hpa -n todoapp`; expect HTTP `200` and numerical CPU/memory metrics. `http://localhost:30007/` can check application access separately while diagnosing ingress.

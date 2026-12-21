@@ -4,6 +4,12 @@ set -e
 
 trap 'printf "Bootstrap failed at line %s (exit code %s)\n" "$LINENO" "$?" >&2' ERR
 
+# Check the namespace parser dependency before changing infrastructure.
+if ! python3 -c 'import yaml' >/dev/null 2>&1; then
+  echo "Python 3 with PyYAML is required. Install it before running bootstrap." >&2
+  exit 1
+fi
+
 # Run this script from the project root.
 kind_cluster_names="$(kind get clusters)"
 
@@ -110,10 +116,18 @@ print(namespace)
 ' "$values_file"
 )"
 
-# Create the configured namespace and deploy the release into it.
+# Load the default values first.
+values_args=(--values "$values_file")
+
+# Load optional local overrides after the defaults.
+if [[ -f values.local.yaml ]]; then
+  echo "Loading local values..."
+  values_args+=(--values values.local.yaml)
+fi
+
 helm upgrade --install todoapp-release "$chart_dir" \
   --kube-context kind-kind \
-  --values "$values_file" \
+  "${values_args[@]}" \
   --namespace "$namespace" \
   --create-namespace
 
