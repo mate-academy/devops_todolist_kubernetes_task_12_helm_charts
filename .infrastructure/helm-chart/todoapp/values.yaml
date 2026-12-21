@@ -28,7 +28,7 @@ todoapp:
     DB_NAME: "tododb"
     DB_USER: "app_user" # app_user
     DB_PASSWORD: "1234"
-    DB_HOST: "mysql-0.mysql.mysql.svc.cluster.local"
+    DB_HOST: "mysql-0.mysql.mysql-mysql.svc.cluster.local"
 
   hpa:
     minReplicas: 2
