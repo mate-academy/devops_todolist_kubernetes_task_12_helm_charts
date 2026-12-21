@@ -24,11 +24,11 @@ todoapp:
       cpu: "150m"
 
   secrets:
-    SECRET_KEY: "@e2(yx)v&tgh3_s=0yja-i!dpebxsz^dg47x)-k&kq_3zf*9e*"
     DB_NAME: "tododb"
     DB_USER: "app_user" # app_user
-    DB_PASSWORD: "1234"
     DB_HOST: "mysql-0.mysql.mysql-mysql.svc.cluster.local"
+    SECRET_KEY: "local-dev-only-secret-key"
+    DB_PASSWORD: "local-dev-only-password"
 
   hpa:
     minReplicas: 2
