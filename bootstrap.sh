@@ -89,8 +89,31 @@ kubectl --context kind-kind wait \
   --timeout=120s
 
 
-# Install the application or upgrade the existing release.
-helm upgrade --install todoapp-release ./.infrastructure/helm-chart/todoapp/ \
+chart_dir=".infrastructure/helm-chart/todoapp"
+values_file="$chart_dir/values.yaml"
+
+# Read the application namespace from the chart values.
+namespace="$(
+  python3 -c '
+import sys
+import yaml
+
+with open(sys.argv[1], encoding="utf-8") as stream:
+    values = yaml.safe_load(stream)
+
+namespace = values["todoapp"]["namespace"]
+
+if not isinstance(namespace, str) or not namespace.strip():
+    raise SystemExit("todoapp.namespace must be a non-empty string")
+
+print(namespace)
+' "$values_file"
+)"
+
+# Create the configured namespace and deploy the release into it.
+helm upgrade --install todoapp-release "$chart_dir" \
   --kube-context kind-kind \
-  --namespace todoapp \
+  --values "$values_file" \
+  --namespace "$namespace" \
   --create-namespace
+

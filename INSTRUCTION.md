@@ -131,6 +131,36 @@ rg -n 'range|b64enc|secretKeyRef' \
 
 **Expected:** both Secret templates generate `data` through `range` and `b64enc`; the application Deployment loops over Secret keys and uses `secretKeyRef`. Missing loops do not satisfy the README even if the defaults deploy successfully. Resource metadata names and references should retain `.Chart.Name`; PV is cluster-scoped and has no namespace. Avoid unrestricted Helm rendering or Secret YAML dumps because they expose credentials.
 
+
+## Development Storage Limitation
+
+The application PV uses hostPath and declares ReadWriteMany.
+This access mode does not create shared network storage.
+
+In this local kind setup, the host directory /tmp is mounted at
+/data inside the nodes. Any sharing depends on these mounts
+pointing to the same directory on the same Docker host.
+
+This configuration is intended only for the local learning
+environment. It does not provide portable shared storage across
+machines and must not be relied on for shared application data
+in a real multi-node deployment.
+
+A deployment that requires shared files across nodes must use
+storage that actually supports ReadWriteMany, such as an
+appropriately configured NFS-backed volume.
+
+
+
+## Development Credentials
+
+Committed values contain test credentials for this local learning
+environment only. Do not reuse them outside this environment.
+
+Do not commit real passwords, application secret keys, or private
+values files. Base64 encoding in Kubernetes Secrets is not encryption.
+
+
 ## Validate the Running Deployment
 
 All commands in this section inspect or wait; they do not deploy or restart workloads.
@@ -152,6 +182,8 @@ helm list --kube-context kind-kind -n todoapp
 **Expected:** seven Ready nodes; both MySQL workers carry `app=mysql:NoSchedule`. Default MySQL replicas `mysql-0` and `mysql-1` in `mysql-mysql` are ready on different `app=mysql` nodes. Application Pods are ready and prefer `app=todoapp` nodes; this is preferred affinity, not a hard placement requirement. Release `todoapp-release` is `deployed` with chart `todoapp-0.1.0`. Pending Pods suggest scheduling/storage issues; failed rollouts or increasing restarts require investigation. HPA may change the application replica count within its configured bounds.
 
 ### Storage, Services, Secrets, and RBAC
+
+
 
 **Purpose:** verify resource connections without exposing Secret contents.
 
