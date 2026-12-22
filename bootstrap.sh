@@ -1,20 +1,36 @@
 #!/bin/bash
-kubectl apply -f .infrastructure/mysql/ns.yml
-kubectl apply -f .infrastructure/mysql/configMap.yml
-kubectl apply -f .infrastructure/mysql/secret.yml
-kubectl apply -f .infrastructure/mysql/service.yml
-kubectl apply -f .infrastructure/mysql/statefulSet.yml
+set -euo pipefail
 
-kubectl apply -f .infrastructure/app/ns.yml
-kubectl apply -f .infrastructure/app/pv.yml
-kubectl apply -f .infrastructure/app/pvc.yml
-kubectl apply -f .infrastructure/app/secret.yml
-kubectl apply -f .infrastructure/app/configMap.yml
-kubectl apply -f .infrastructure/app/clusterIp.yml
-kubectl apply -f .infrastructure/app/nodeport.yml
-kubectl apply -f .infrastructure/app/hpa.yml
-kubectl apply -f .infrastructure/app/deployment.yml
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+CHART_DIR="$ROOT_DIR/helm-chart/todoapp"
 
-# Install Ingress Controller
+echo "Checking Kind cluster..."
+if ! kind get clusters | grep -qx "todoapp"; then
+    kind create cluster --name todoapp --config "$ROOT_DIR/cluster.yml"
+fi
+
+echo "Inspecting nodes..."
+kubectl get nodes --show-labels
+kubectl describe nodes
+
+echo "Applying MySQL node taints..."
+kubectl taint nodes -l app=mysql app=mysql:NoSchedule --overwrite
+
+echo "Installing ingress-nginx..."
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
-# kubectl apply -f .infrastructure/ingress/ingress.yml
+
+echo "Waiting for ingress controller..."
+kubectl rollout status deployment/ingress-nginx-controller \
+    --namespace ingress-nginx \
+    --timeout=180s
+
+echo "Building Helm dependencies..."
+helm dependency build "$CHART_DIR"
+
+echo "Installing TodoApp and MySQL..."
+helm upgrade --install todoapp "$CHART_DIR"
+
+echo "Applying Ingress..."
+kubectl apply -f "$ROOT_DIR/.infrastructure/ingress/ingress.yml"
+
+echo "Deployment completed."
