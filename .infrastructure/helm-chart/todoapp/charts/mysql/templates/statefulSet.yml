@@ -63,7 +63,7 @@ spec:
       volumes:
       - name: config-map
         configMap:
-          name: mysql
+          name: {{.Chart.Name}}-configmap
       tolerations:
       - key: "app"
         operator: "Equal"

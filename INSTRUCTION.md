@@ -47,5 +47,5 @@ kubectl describe node $(kubectl get nodes -l app=mysql -o jsonpath='{.items[0].m
 You can view the rendered manifests with:
 
 ```bash
-helm template todoapp .infrastructure/helm-chart -f .infrastructure/helm-chart/values.yml
+helm template todoapp .infrastructure/helm-chart/todoapp
 ```

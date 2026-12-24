@@ -17,7 +17,7 @@ spec:
       labels:
         app: {{ .Chart.Name }}
     spec:
-      serviceAccountName: {{ .Values.todoapp.serviceAccountName }}
+      serviceAccountName: {{ .Chart.Name }}-{{ .Values.todoapp.serviceAccountName }}
       containers:
         - name: todoapp-container
           image: "{{ .Values.todoapp.image.repository }}:{{ .Values.todoapp.image.version }}"
