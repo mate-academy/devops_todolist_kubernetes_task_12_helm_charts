@@ -1,0 +1,92 @@
+NAMESPACE            NAME                                                READY   STATUS      RESTARTS        AGE
+ingress-nginx        pod/ingress-nginx-admission-create-wh8xh            0/1     Completed   0               3m19s
+ingress-nginx        pod/ingress-nginx-admission-patch-vw989             0/1     Completed   1 (3m11s ago)   3m19s
+ingress-nginx        pod/ingress-nginx-controller-5dcb979cfd-gbdg7       1/1     Running     0               3m20s
+kube-system          pod/coredns-559f6c778d-58xhn                        1/1     Running     0               3m28s
+kube-system          pod/coredns-559f6c778d-zc5gr                        1/1     Running     0               3m28s
+kube-system          pod/etcd-todoapp-control-plane                      1/1     Running     0               3m36s
+kube-system          pod/kindnet-6xccf                                   1/1     Running     0               3m29s
+kube-system          pod/kindnet-bf28t                                   1/1     Running     0               3m27s
+kube-system          pod/kindnet-f9xxq                                   1/1     Running     0               3m27s
+kube-system          pod/kindnet-ndv5k                                   1/1     Running     0               3m27s
+kube-system          pod/kindnet-p242g                                   1/1     Running     0               3m27s
+kube-system          pod/kindnet-srm2r                                   1/1     Running     0               3m27s
+kube-system          pod/kindnet-wsw8z                                   1/1     Running     0               3m27s
+kube-system          pod/kube-apiserver-todoapp-control-plane            1/1     Running     0               3m36s
+kube-system          pod/kube-controller-manager-todoapp-control-plane   1/1     Running     0               3m36s
+kube-system          pod/kube-proxy-5jp9x                                1/1     Running     0               3m27s
+kube-system          pod/kube-proxy-b9gkz                                1/1     Running     0               3m27s
+kube-system          pod/kube-proxy-fzf2j                                1/1     Running     0               3m27s
+kube-system          pod/kube-proxy-qwcl8                                1/1     Running     0               3m29s
+kube-system          pod/kube-proxy-s2hct                                1/1     Running     0               3m27s
+kube-system          pod/kube-proxy-tr42j                                1/1     Running     0               3m27s
+kube-system          pod/kube-proxy-znsf5                                1/1     Running     0               3m27s
+kube-system          pod/kube-scheduler-todoapp-control-plane            1/1     Running     0               3m36s
+local-path-storage   pod/local-path-provisioner-75f7fc7dc5-mjzd9         1/1     Running     0               3m28s
+mysql-ns             pod/mysql-statefulset-0                             1/1     Running     0               2m51s
+mysql-ns             pod/mysql-statefulset-1                             1/1     Running     0               107s
+todoapp-ns           pod/todoapp-deployment-c5c89f8f-btl54               1/1     Running     3 (87s ago)     2m51s
+todoapp-ns           pod/todoapp-deployment-c5c89f8f-fsqdn               1/1     Running     2 (106s ago)    2m51s
+
+NAMESPACE       NAME                                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE
+default         service/kubernetes                           ClusterIP   10.96.0.1       <none>        443/TCP                      3m37s
+ingress-nginx   service/ingress-nginx-controller             NodePort    10.96.206.120   <none>        80:32510/TCP,443:30671/TCP   3m20s
+ingress-nginx   service/ingress-nginx-controller-admission   ClusterIP   10.96.174.178   <none>        443/TCP                      3m20s
+kube-system     service/kube-dns                             ClusterIP   10.96.0.10      <none>        53/UDP,53/TCP,9153/TCP       3m36s
+mysql-ns        service/mysql-service                        ClusterIP   None            <none>        3306/TCP                     2m51s
+todoapp-ns      service/todoapp-service                      ClusterIP   10.96.135.230   <none>        80/TCP                       2m51s
+
+NAMESPACE     NAME                        DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+kube-system   daemonset.apps/kindnet      7         7         7       7            7           kubernetes.io/os=linux   3m31s
+kube-system   daemonset.apps/kube-proxy   7         7         7       7            7           kubernetes.io/os=linux   3m36s
+
+NAMESPACE            NAME                                       READY   UP-TO-DATE   AVAILABLE   AGE
+ingress-nginx        deployment.apps/ingress-nginx-controller   1/1     1            1           3m20s
+kube-system          deployment.apps/coredns                    2/2     2            2           3m36s
+local-path-storage   deployment.apps/local-path-provisioner     1/1     1            1           3m30s
+todoapp-ns           deployment.apps/todoapp-deployment         2/2     2            2           2m51s
+
+NAMESPACE            NAME                                                  DESIRED   CURRENT   READY   AGE
+ingress-nginx        replicaset.apps/ingress-nginx-controller-5dcb979cfd   1         1         1       3m20s
+kube-system          replicaset.apps/coredns-559f6c778d                    2         2         2       3m29s
+local-path-storage   replicaset.apps/local-path-provisioner-75f7fc7dc5     1         1         1       3m29s
+todoapp-ns           replicaset.apps/todoapp-deployment-c5c89f8f           2         2         2       2m51s
+
+NAMESPACE   NAME                                 READY   AGE
+mysql-ns    statefulset.apps/mysql-statefulset   2/2     2m51s
+
+NAMESPACE    NAME                                              REFERENCE                       TARGETS                                     MINPODS   MAXPODS   REPLICAS   AGE
+todoapp-ns   horizontalpodautoscaler.autoscaling/todoapp-hpa   Deployment/todoapp-deployment   cpu: <unknown>/70%, memory: <unknown>/80%   2         5         2          2m51s
+
+NAMESPACE       NAME                                       STATUS     COMPLETIONS   DURATION   AGE
+ingress-nginx   job.batch/ingress-nginx-admission-create   Complete   1/1           11s        3m20s
+ingress-nginx   job.batch/ingress-nginx-admission-patch    Complete   1/1           12s        3m19s
+
+NAMESPACE            NAME                                                             DATA   AGE
+default              configmap/kube-root-ca.crt                                       1      3m29s
+ingress-nginx        configmap/ingress-nginx-controller                               1      3m20s
+ingress-nginx        configmap/kube-root-ca.crt                                       1      3m20s
+kube-node-lease      configmap/kube-root-ca.crt                                       1      3m29s
+kube-public          configmap/cluster-info                                           2      3m37s
+kube-public          configmap/kube-root-ca.crt                                       1      3m29s
+kube-system          configmap/coredns                                                1      3m36s
+kube-system          configmap/extension-apiserver-authentication                     6      3m39s
+kube-system          configmap/kube-apiserver-legacy-service-account-token-tracking   1      3m39s
+kube-system          configmap/kube-proxy                                             2      3m36s
+kube-system          configmap/kube-root-ca.crt                                       1      3m29s
+kube-system          configmap/kubeadm-config                                         1      3m37s
+kube-system          configmap/kubelet-config                                         1      3m37s
+local-path-storage   configmap/kube-root-ca.crt                                       1      3m29s
+local-path-storage   configmap/local-path-config                                      4      3m30s
+mysql-ns             configmap/kube-root-ca.crt                                       1      2m51s
+todoapp-ns           configmap/kube-root-ca.crt                                       1      2m51s
+
+NAMESPACE       NAME                                   TYPE                            DATA   AGE
+default         secret/sh.helm.release.v1.todoapp.v1   helm.sh/release.v1              1      2m51s
+ingress-nginx   secret/ingress-nginx-admission         Opaque                          3      3m11s
+kube-system     secret/bootstrap-token-abcdef          bootstrap.kubernetes.io/token   6      3m37s
+mysql-ns        secret/mysql-secret                    Opaque                          3      2m51s
+todoapp-ns      secret/todoapp-secret                  Opaque                          5      2m51s
+
+NAMESPACE    NAME                                        CLASS   HOSTS   ADDRESS     PORTS   AGE
+todoapp-ns   ingress.networking.k8s.io/todoapp-ingress   nginx   *       localhost   80      2m51s
