@@ -1,5 +1,5 @@
 # Namespace of the MySQL resources
-namespace: mysql
+namespace: ns
 
 replicas: 2
 database: app_db

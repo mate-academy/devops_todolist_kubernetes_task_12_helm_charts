@@ -19,6 +19,6 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/cont
 kubectl wait --namespace ingress-nginx --for=condition=ready pod --selector=app.kubernetes.io/component=controller --timeout=180s
 
 # 5. Deploy the todoapp Helm chart (the mysql sub-chart is installed with it)
-helm upgrade --install todoapp ./helm-chart/todoapp
-kubectl rollout status statefulset/mysql-statefulset -n mysql --timeout=600s
-kubectl rollout status deployment/todoapp-deployment -n todoapp --timeout=600s
+helm upgrade --install todoapp ./.infrastructure/helm-chart/todoapp
+kubectl rollout status statefulset/mysql-statefulset -n mysql-ns --timeout=600s
+kubectl rollout status deployment/todoapp-deployment -n todoapp-ns --timeout=600s

@@ -1,5 +1,5 @@
 # Namespace of the application resources
-namespace: todoapp
+namespace: ns
 
 image:
   repository: ikulyk404/todoapp
@@ -12,7 +12,7 @@ secrets:
   DB_USER: todo_user
   DB_PASSWORD: todopass123
   # <statefulset>-0.<headless service>.<mysql namespace>.svc.cluster.local
-  DB_HOST: mysql-statefulset-0.mysql-service.mysql.svc.cluster.local
+  DB_HOST: mysql-statefulset-0.mysql-service.mysql-ns.svc.cluster.local
 
 resources:
   requests:
@@ -47,7 +47,7 @@ pvc:
   storage: 1Gi
 
 serviceAccount:
-  name: todoapp-secrets-reader
+  name: secrets-reader
 
 service:
   port: 80

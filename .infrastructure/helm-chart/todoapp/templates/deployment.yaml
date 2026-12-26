@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Chart.Name }}-deployment
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Chart.Name }}-{{ .Values.namespace }}
   labels:
     app: {{ .Chart.Name }}
 spec:
@@ -19,7 +19,7 @@ spec:
       labels:
         app: {{ .Chart.Name }}
     spec:
-      serviceAccountName: {{ .Values.serviceAccount.name }}
+      serviceAccountName: {{ .Chart.Name }}-{{ .Values.serviceAccount.name }}
       affinity:
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:

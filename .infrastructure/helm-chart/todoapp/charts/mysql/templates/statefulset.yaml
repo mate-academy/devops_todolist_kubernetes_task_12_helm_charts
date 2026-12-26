@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ .Chart.Name }}-statefulset
-  namespace: {{ .Values.namespace }}
+  namespace: {{ .Chart.Name }}-{{ .Values.namespace }}
 spec:
   serviceName: {{ .Chart.Name }}-service
   replicas: {{ .Values.replicas }}
