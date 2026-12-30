@@ -6,25 +6,20 @@ Docker, kind, kubectl і Helm.
 
 ## Розгортання
 
-1. Створити кластер:
-
-```bash
-kind create cluster --config cluster.yml
-```
-
-2. Запустити скрипт із кореня репозиторію:
+Запустити скрипт із кореня репозиторію:
 
 ```bash
 bash bootstrap.sh
 ```
 
 Скрипт:
+- створює кластер kind із `cluster.yml`;
+- показує лейбли й taints нод;
 - додає taint `app=mysql:NoSchedule` на ноди з лейблом `app=mysql`;
 - встановлює Ingress Controller на control-plane і чекає, доки він запуститься;
 - встановлює чарт `todoapp` разом із сабчартом `mysql`.
 
 Чарт лежить у `.infrastructure/helm-chart/todoapp`, усі параметри — у `values.yaml` кожного чарту.
-
 ## Перевірка
 
 1. Чарт проходить перевірку, у кінці `0 chart(s) failed`:

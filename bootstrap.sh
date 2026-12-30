@@ -1,4 +1,10 @@
 #!/bin/bash
+# Create kind cluster
+kind create cluster --config cluster.yml
+
+# Inspect node labels and taints
+kubectl get nodes --show-labels
+kubectl get nodes -o custom-columns=NAME:.metadata.name,TAINTS:.spec.taints
 # Taint nodes for MySQL
 kubectl taint nodes -l app=mysql app=mysql:NoSchedule --overwrite
 kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
