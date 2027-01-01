@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .Chart.Name }}-pv
+spec:
+  capacity:
+    storage: {{ .Values.pv.capacity }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Delete
+  storageClassName: {{ .Values.pv.storageClassName }}
+  hostPath:
+    path: /tmp/{{ .Chart.Name }}-data
+    type: DirectoryOrCreate
